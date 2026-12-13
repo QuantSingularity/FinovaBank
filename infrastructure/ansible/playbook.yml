@@ -518,6 +518,20 @@
             mode: "0755"
             owner: root
             group: root
+
+        - name: Create Docker CLI plugin directory
+          file:
+            path: /usr/local/lib/docker/cli-plugins
+            state: directory
+            mode: "0755"
+            owner: root
+            group: root
+
+        - name: Register Docker Compose as a Docker CLI plugin
+          file:
+            src: /usr/local/bin/docker-compose
+            dest: /usr/local/lib/docker/cli-plugins/docker-compose
+            state: link
       tags: [docker, setup]
 
     # ========================================
@@ -1017,7 +1031,7 @@
       tags: [docker, deployment]
 
     - name: Start FinovaBank services
-      docker_compose:
+      community.docker.docker_compose_v2:
         project_src: "{{ app_home }}"
         state: present
       become_user: "{{ app_user }}"

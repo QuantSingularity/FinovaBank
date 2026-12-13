@@ -5,6 +5,7 @@ Command-line interface reference for FinovaBank management scripts and tools.
 ## Table of Contents
 
 - [Main Management Script](#main-management-script)
+- [Environment Setup](#environment-setup)
 - [Database Management](#database-management)
 - [Service Management](#service-management)
 - [Deployment Scripts](#deployment-scripts)
@@ -123,6 +124,42 @@ export LOG_LEVEL=DEBUG
 # Run with custom config
 ./scripts/finovabank.sh start
 ```
+
+## Environment Setup
+
+Script: `scripts/finovabank_setup.sh`
+
+Prepares a development machine: checks prerequisites, creates environment files, and installs backend, frontend, mobile and AI service dependencies.
+
+### Usage
+
+```bash
+# Full setup
+./scripts/finovabank_setup.sh
+
+# Environment variables only
+./scripts/finovabank_setup.sh --env-only
+
+# Skip parts of the setup
+./scripts/finovabank_setup.sh --skip-mobile --skip-ai
+
+# Initialize the database with test data
+./scripts/finovabank_setup.sh --with-test-data
+```
+
+### Options
+
+| Flag             | Description                            |
+| ---------------- | -------------------------------------- |
+| --help           | Display the help message               |
+| --skip-prereqs   | Skip the prerequisites check           |
+| --skip-backend   | Skip backend setup                     |
+| --skip-frontend  | Skip web frontend setup                |
+| --skip-mobile    | Skip mobile frontend setup             |
+| --skip-ai        | Skip AI services setup                 |
+| --skip-db        | Skip database initialization           |
+| --env-only       | Only set up environment variables      |
+| --with-test-data | Initialize the database with test data |
 
 ## Database Management
 

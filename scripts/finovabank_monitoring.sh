@@ -91,47 +91,12 @@ check_prerequisites() {
     echo -e "${GREEN}All prerequisites satisfied!${NC}"
 }
 
-# Function to setup Prometheus
-setup_prometheus() {
-    if [ "$SETUP_PROMETHEUS" != true ]; then
-        warning_msg "Skipping Prometheus setup as requested"
+# Function to setup alert rules and AlertManager
+setup_alerts() {
+    if [ "$SETUP_ALERTS" != true ]; then
+        warning_msg "Skipping alerts configuration as requested"
         return
     fi
-
-    step_msg "Setting up Prometheus..."
-
-    # Create Prometheus configuration directory
-    mkdir -p "$CONFIG_DIR/prometheus"
-
-    # Create Prometheus configuration file
-    cat > "$CONFIG_DIR/prometheus/prometheus.yml" << EOF
-global:
-  scrape_interval: 15s
-  evaluation_interval: 15s
-
-alerting:
-  alertmanagers:
-    - static_configs:
-        - targets:
-          - alertmanager:9093
-
-rule_files:
-  - "alert_rules.yml"
-
-scrape_configs:
-  - job_name: 'prometheus'
-    static_configs:
-      - targets: ['localhost:9090']
-
-  - job_name: 'backend-services'
-    metrics_path: '/actuator/prometheus'
-    static_configs:
-      - targets: ['backend:8080', 'account-service:8081', 'payment-service:8082']
-
-  - job_name: 'node-exporter'
-    static_configs:
-      - targets: ['node-exporter:9100']
-EOF
 
     # Create alert rules file
     cat > "$CONFIG_DIR/prometheus/alert_rules.yml" << EOF
@@ -207,6 +172,59 @@ inhibit_rules:
       severity: 'warning'
     equal: ['alertname', 'instance']
 EOF
+}
+
+# Function to setup Prometheus
+setup_prometheus() {
+    if [ "$SETUP_PROMETHEUS" != true ]; then
+        warning_msg "Skipping Prometheus setup as requested"
+        return
+    fi
+
+    step_msg "Setting up Prometheus..."
+
+    # Create Prometheus configuration directory
+    mkdir -p "$CONFIG_DIR/prometheus"
+
+    # Create Prometheus configuration file
+    cat > "$CONFIG_DIR/prometheus/prometheus.yml" << EOF
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+EOF
+
+    if [ "$SETUP_ALERTS" = true ]; then
+        cat >> "$CONFIG_DIR/prometheus/prometheus.yml" << EOF
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets:
+          - alertmanager:9093
+
+rule_files:
+  - "alert_rules.yml"
+
+EOF
+    fi
+
+    cat >> "$CONFIG_DIR/prometheus/prometheus.yml" << EOF
+scrape_configs:
+  - job_name: 'prometheus'
+    static_configs:
+      - targets: ['localhost:9090']
+
+  - job_name: 'backend-services'
+    metrics_path: '/actuator/prometheus'
+    static_configs:
+      - targets: ['backend:8080', 'account-service:8081', 'payment-service:8082']
+
+  - job_name: 'node-exporter'
+    static_configs:
+      - targets: ['node-exporter:9100']
+EOF
+
+    setup_alerts
 
     echo -e "${GREEN}Prometheus configuration completed!${NC}"
 }
@@ -591,6 +609,10 @@ EOF
     networks:
       - monitoring-network
 
+EOF
+
+        if [ "$SETUP_ALERTS" = true ]; then
+            cat >> "$MONITORING_DIR/docker-compose.yml" << EOF
   alertmanager:
     image: prom/alertmanager:latest
     container_name: alertmanager
@@ -604,6 +626,10 @@ EOF
     restart: unless-stopped
     networks:
       - monitoring-network
+EOF
+        fi
+
+        cat >> "$MONITORING_DIR/docker-compose.yml" << EOF
 
   node-exporter:
     image: prom/node-exporter:latest
@@ -617,7 +643,7 @@ EOF
     command:
       - '--path.procfs=/host/proc'
       - '--path.sysfs=/host/sys'
-      - '--collector.filesystem.ignored-mount-points=^/(sys|proc|dev|host|etc)($$|/)'
+      - '--collector.filesystem.ignored-mount-points=^/(sys|proc|dev|host|etc)(\$\$|/)'
     restart: unless-stopped
     networks:
       - monitoring-network

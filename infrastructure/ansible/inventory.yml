@@ -11,7 +11,7 @@ all:
     ansible_python_interpreter: /usr/bin/python3
 
     # Environment configuration
-    environment: production
+    deployment_environment: production
     project_name: FinovaBank
 
     # Security configuration
@@ -47,7 +47,7 @@ all:
     # Production environment
     production:
       vars:
-        environment: production
+        deployment_environment: production
         log_level: info
         debug_mode: false
         ssl_enabled: true
@@ -213,7 +213,7 @@ all:
     # Staging environment
     staging:
       vars:
-        environment: staging
+        deployment_environment: staging
         log_level: debug
         debug_mode: true
         ssl_enabled: true
@@ -251,7 +251,7 @@ all:
     # Development environment
     development:
       vars:
-        environment: development
+        deployment_environment: development
         log_level: debug
         debug_mode: true
         ssl_enabled: false

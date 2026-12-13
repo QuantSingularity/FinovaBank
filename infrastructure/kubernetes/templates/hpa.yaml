@@ -1,1 +1,1 @@
-{ { include "finovabank.allHPAs" . } }
+{{ include "finovabank.allHPAs" . }}

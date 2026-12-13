@@ -207,12 +207,12 @@ output "alerts_topic_name" {
 # WAF Outputs
 output "waf_web_acl_id" {
   description = "ID of the WAF Web ACL"
-  value       = aws_wafv2_web_acl.finova_waf.id
+  value       = var.enable_waf ? aws_wafv2_web_acl.finova_waf[0].id : null
 }
 
 output "waf_web_acl_arn" {
   description = "ARN of the WAF Web ACL"
-  value       = aws_wafv2_web_acl.finova_waf.arn
+  value       = var.enable_waf ? aws_wafv2_web_acl.finova_waf[0].arn : null
 }
 
 # SSL Certificate Outputs
@@ -229,17 +229,17 @@ output "ssl_certificate_domain_name" {
 # Backup Outputs
 output "backup_vault_arn" {
   description = "ARN of the backup vault"
-  value       = aws_backup_vault.finova_backup_vault.arn
+  value       = var.enable_backup ? aws_backup_vault.finova_backup_vault[0].arn : null
 }
 
 output "backup_plan_id" {
   description = "ID of the backup plan"
-  value       = aws_backup_plan.finova_backup_plan.id
+  value       = var.enable_backup ? aws_backup_plan.finova_backup_plan[0].id : null
 }
 
 output "backup_plan_arn" {
   description = "ARN of the backup plan"
-  value       = aws_backup_plan.finova_backup_plan.arn
+  value       = var.enable_backup ? aws_backup_plan.finova_backup_plan[0].arn : null
 }
 
 # IAM Outputs
@@ -255,7 +255,7 @@ output "app_role_arn" {
 
 output "backup_role_arn" {
   description = "ARN of the backup IAM role"
-  value       = aws_iam_role.finova_backup_role.arn
+  value       = var.enable_backup ? aws_iam_role.finova_backup_role[0].arn : null
 }
 
 output "rds_monitoring_role_arn" {
@@ -294,7 +294,7 @@ output "cloudwatch_dashboard_url" {
 
 output "waf_dashboard_url" {
   description = "URL to WAF dashboard"
-  value       = "https://${var.aws_region}.console.aws.amazon.com/wafv2/homev2/web-acl/${aws_wafv2_web_acl.finova_waf.id}/overview?region=${var.aws_region}"
+  value       = var.enable_waf ? "https://${var.aws_region}.console.aws.amazon.com/wafv2/homev2/web-acl/${aws_wafv2_web_acl.finova_waf[0].id}/overview?region=${var.aws_region}" : null
 }
 
 # Security Information

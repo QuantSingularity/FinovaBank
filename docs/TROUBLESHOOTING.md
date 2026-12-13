@@ -474,7 +474,7 @@ kubectl get events -n finovabank --sort-by='.lastTimestamp'
 
 **Debug:**
 
-```bash
+```text
 # Check database query performance
 # Enable SQL logging
 spring.jpa.show-sql=true

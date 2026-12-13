@@ -460,6 +460,10 @@ while [ "$#" -gt 0 ]; do
     shift
 done
 
+if [ "$CI_MODE" = true ]; then
+    export CI=true
+fi
+
 # If no component is specified, run all
 if [ "$RUN_BACKEND" = false ] && [ "$RUN_FRONTEND" = false ] && [ "$RUN_MOBILE" = false ] && [ "$RUN_AI" = false ]; then
     RUN_BACKEND=true

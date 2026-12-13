@@ -461,8 +461,8 @@ resource "aws_db_instance" "finova_primary_db" {
   allocated_storage     = var.db_allocated_storage
   max_allocated_storage = var.db_max_allocated_storage
   storage_type          = "gp3"
-  storage_encrypted     = true
-  kms_key_id            = aws_kms_key.finova_kms.arn
+  storage_encrypted     = var.enable_encryption_at_rest
+  kms_key_id            = var.enable_encryption_at_rest ? aws_kms_key.finova_kms.arn : null
 
   db_name  = var.db_name
   username = var.db_username
@@ -480,12 +480,16 @@ resource "aws_db_instance" "finova_primary_db" {
   final_snapshot_identifier = "finovabank-primary-db-final-snapshot"
   copy_tags_to_snapshot     = true
 
-  monitoring_interval = 60
-  monitoring_role_arn = aws_iam_role.rds_monitoring_role.arn
+  monitoring_interval = var.enable_enhanced_monitoring ? 60 : 0
+  monitoring_role_arn = var.enable_enhanced_monitoring ? aws_iam_role.rds_monitoring_role.arn : null
 
   enabled_cloudwatch_logs_exports = ["error", "general", "slowquery"]
 
-  deletion_protection = true
+  deletion_protection = var.enable_deletion_protection
+
+  performance_insights_enabled          = var.enable_performance_insights
+  performance_insights_kms_key_id       = var.enable_performance_insights && var.enable_encryption_at_rest ? aws_kms_key.finova_kms.arn : null
+  performance_insights_retention_period = var.enable_performance_insights ? var.performance_insights_retention_period : null
 
   tags = {
     Name            = "FinovaBank-Primary-Database"
@@ -502,8 +506,8 @@ resource "aws_db_instance" "finova_read_replica" {
   replicate_source_db = aws_db_instance.finova_primary_db.identifier
   instance_class      = var.db_replica_instance_class
 
-  monitoring_interval = 60
-  monitoring_role_arn = aws_iam_role.rds_monitoring_role.arn
+  monitoring_interval = var.enable_enhanced_monitoring ? 60 : 0
+  monitoring_role_arn = var.enable_enhanced_monitoring ? aws_iam_role.rds_monitoring_role.arn : null
 
   tags = {
     Name       = "FinovaBank-Read-Replica"
@@ -543,8 +547,8 @@ resource "aws_lb" "finova_alb" {
   security_groups    = [aws_security_group.alb_sg.id]
   subnets            = aws_subnet.public_subnets[*].id
 
-  enable_deletion_protection = true
-  enable_http2               = true
+  enable_deletion_protection = var.enable_deletion_protection
+  enable_http2               = var.enable_http2
   drop_invalid_header_fields = true
 
   access_logs {
@@ -566,6 +570,8 @@ resource "aws_lb_target_group" "finova_app_tg" {
   port     = 8080
   protocol = "HTTP"
   vpc_id   = aws_vpc.finova_vpc.id
+
+  load_balancing_cross_zone_enabled = var.enable_cross_zone_load_balancing
 
   health_check {
     enabled             = true
@@ -613,12 +619,16 @@ resource "aws_lb_listener" "finova_http_listener" {
   protocol          = "HTTP"
 
   default_action {
-    type = "redirect"
+    type             = var.enable_encryption_in_transit ? "redirect" : "forward"
+    target_group_arn = var.enable_encryption_in_transit ? null : aws_lb_target_group.finova_app_tg.arn
 
-    redirect {
-      port        = "443"
-      protocol    = "HTTPS"
-      status_code = "HTTP_301"
+    dynamic "redirect" {
+      for_each = var.enable_encryption_in_transit ? [1] : []
+      content {
+        port        = "443"
+        protocol    = "HTTPS"
+        status_code = "HTTP_301"
+      }
     }
   }
 }
@@ -698,7 +708,7 @@ resource "aws_s3_bucket_lifecycle_configuration" "finova_logs_lifecycle" {
     }
 
     expiration {
-      days = 2557  # ~7 years for financial compliance
+      days = 2557 # ~7 years for financial compliance
     }
 
     noncurrent_version_expiration {
@@ -710,8 +720,8 @@ resource "aws_s3_bucket_lifecycle_configuration" "finova_logs_lifecycle" {
 # CloudWatch Log Groups for centralized logging
 resource "aws_cloudwatch_log_group" "finova_app_logs" {
   name              = "/aws/ec2/finovabank/application"
-  retention_in_days = 2557  # ~7 years (closest valid value)
-  kms_key_id        = aws_kms_key.finova_kms.arn
+  retention_in_days = 2557 # ~7 years (closest valid value)
+  kms_key_id        = var.enable_encryption_at_rest ? aws_kms_key.finova_kms.arn : null
 
   tags = {
     Name       = "FinovaBank-Application-Logs"
@@ -722,8 +732,8 @@ resource "aws_cloudwatch_log_group" "finova_app_logs" {
 
 resource "aws_cloudwatch_log_group" "finova_security_logs" {
   name              = "/aws/ec2/finovabank/security"
-  retention_in_days = 2557  # ~7 years (closest valid value)
-  kms_key_id        = aws_kms_key.finova_kms.arn
+  retention_in_days = 2557 # ~7 years (closest valid value)
+  kms_key_id        = var.enable_encryption_at_rest ? aws_kms_key.finova_kms.arn : null
 
   tags = {
     Name       = "FinovaBank-Security-Logs"
@@ -754,14 +764,14 @@ resource "aws_launch_template" "finova_app_lt" {
     ebs {
       volume_size           = 20
       volume_type           = "gp3"
-      encrypted             = true
-      kms_key_id            = aws_kms_key.finova_kms.arn
+      encrypted             = var.enable_encryption_at_rest
+      kms_key_id            = var.enable_encryption_at_rest ? aws_kms_key.finova_kms.arn : null
       delete_on_termination = true
     }
   }
 
   monitoring {
-    enabled = true
+    enabled = var.enable_detailed_monitoring
   }
 
   tag_specifications {
@@ -894,10 +904,12 @@ resource "aws_instance" "finova_bastion" {
   root_block_device {
     volume_type           = "gp3"
     volume_size           = 10
-    encrypted             = true
-    kms_key_id            = aws_kms_key.finova_kms.arn
+    encrypted             = var.enable_encryption_at_rest
+    kms_key_id            = var.enable_encryption_at_rest ? aws_kms_key.finova_kms.arn : null
     delete_on_termination = true
   }
+
+  monitoring = var.enable_detailed_monitoring
 
   user_data = base64encode(templatefile("${path.module}/bastion_user_data.sh", {
     cloudwatch_log_group = aws_cloudwatch_log_group.finova_security_logs.name
@@ -972,6 +984,8 @@ resource "aws_sns_topic" "finova_alerts" {
 
 # WAF Web ACL for application protection
 resource "aws_wafv2_web_acl" "finova_waf" {
+  count = var.enable_waf ? 1 : 0
+
   name  = "finovabank-waf"
   scope = "REGIONAL"
 
@@ -1060,12 +1074,16 @@ resource "aws_wafv2_web_acl" "finova_waf" {
 
 # Associate WAF with ALB
 resource "aws_wafv2_web_acl_association" "finova_waf_association" {
+  count = var.enable_waf ? 1 : 0
+
   resource_arn = aws_lb.finova_alb.arn
-  web_acl_arn  = aws_wafv2_web_acl.finova_waf.arn
+  web_acl_arn  = aws_wafv2_web_acl.finova_waf[0].arn
 }
 
 # Backup Vault for AWS Backup
 resource "aws_backup_vault" "finova_backup_vault" {
+  count = var.enable_backup ? 1 : 0
+
   name        = "finovabank-backup-vault"
   kms_key_arn = aws_kms_key.finova_kms.arn
 
@@ -1078,11 +1096,13 @@ resource "aws_backup_vault" "finova_backup_vault" {
 
 # Backup Plan
 resource "aws_backup_plan" "finova_backup_plan" {
+  count = var.enable_backup ? 1 : 0
+
   name = "finovabank-backup-plan"
 
   rule {
     rule_name         = "daily_backup"
-    target_vault_name = aws_backup_vault.finova_backup_vault.name
+    target_vault_name = aws_backup_vault.finova_backup_vault[0].name
     schedule          = "cron(0 5 ? * * *)" # Daily at 5 AM UTC
 
     start_window      = 480   # 8 hours
@@ -1101,7 +1121,7 @@ resource "aws_backup_plan" "finova_backup_plan" {
 
   rule {
     rule_name         = "weekly_backup"
-    target_vault_name = aws_backup_vault.finova_backup_vault.name
+    target_vault_name = aws_backup_vault.finova_backup_vault[0].name
     schedule          = "cron(0 5 ? * SUN *)" # Weekly on Sunday at 5 AM UTC
 
     start_window      = 480   # 8 hours
@@ -1127,6 +1147,8 @@ resource "aws_backup_plan" "finova_backup_plan" {
 
 # IAM Role for AWS Backup
 resource "aws_iam_role" "finova_backup_role" {
+  count = var.enable_backup ? 1 : 0
+
   name = "finovabank-backup-role"
 
   assume_role_policy = jsonencode({
@@ -1144,15 +1166,19 @@ resource "aws_iam_role" "finova_backup_role" {
 }
 
 resource "aws_iam_role_policy_attachment" "finova_backup_policy" {
-  role       = aws_iam_role.finova_backup_role.name
+  count = var.enable_backup ? 1 : 0
+
+  role       = aws_iam_role.finova_backup_role[0].name
   policy_arn = "arn:aws:iam::aws:policy/service-role/AWSBackupServiceRolePolicyForBackup"
 }
 
 # Backup Selection
 resource "aws_backup_selection" "finova_backup_selection" {
-  iam_role_arn = aws_iam_role.finova_backup_role.arn
+  count = var.enable_backup ? 1 : 0
+
+  iam_role_arn = aws_iam_role.finova_backup_role[0].arn
   name         = "finovabank-backup-selection"
-  plan_id      = aws_backup_plan.finova_backup_plan.id
+  plan_id      = aws_backup_plan.finova_backup_plan[0].id
 
   resources = [
     aws_db_instance.finova_primary_db.arn,

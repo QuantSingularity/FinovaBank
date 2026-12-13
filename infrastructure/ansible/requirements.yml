@@ -4,9 +4,9 @@
 #
 # These were previously undeclared, so a fresh control node running
 # playbook.yml would fail to resolve the ufw, pam_limits, docker_image, and
-# docker_compose modules.
+# docker_compose_v2 modules.
 collections:
   - name: community.general
     version: ">=8.0.0"
   - name: community.docker
-    version: ">=3.4.0"
+    version: ">=3.6.0"

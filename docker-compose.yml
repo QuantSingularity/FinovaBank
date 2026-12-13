@@ -39,6 +39,7 @@ services:
     environment:
       - EUREKA_SERVER_URL=http://eureka-server:8001/eureka/
       - API_GATEWAY_PORT=8002
+      - EXPO_DEV_ORIGIN=http://localhost:8090
       - SPRING_PROFILES_ACTIVE=docker
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:8002/actuator/health"]
@@ -276,10 +277,10 @@ services:
       dockerfile: Dockerfile.dev # Assuming a Dockerfile.dev exists or needs to be created for RN development
     image: finovabank/mobile-frontend-dev
     container_name: mobile-frontend-dev
-    # The React Native packager runs on port 8081 by default, but it's often better to expose the host port
-    # for the development server and let the native app connect to the host IP.
+    # The React Native packager listens on 8081 inside the container. Host port 8081 belongs to
+    # account-management, so the packager is published on host port 8090 instead.
     ports:
-      - "8081:8081"
+      - "8090:8081"
     depends_on:
       api-gateway:
         condition: service_healthy

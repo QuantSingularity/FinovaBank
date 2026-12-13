@@ -10,7 +10,7 @@ Welcome to the comprehensive documentation for FinovaBank - a modern digital ban
 4. [CLI Reference](CLI.md)
 5. [Configuration](CONFIGURATION.md)
 6. [Feature Matrix](FEATURE_MATRIX.md)
-7. [Architecture](ARCHITECTURE.md)
+7. [Architecture](architecture.md)
 8. [Examples](examples/)
 9. [Contributing](CONTRIBUTING.md)
 10. [Troubleshooting](TROUBLESHOOTING.md)
@@ -60,8 +60,14 @@ FinovaBank is a comprehensive digital banking platform featuring:
 - **[CLI.md](CLI.md)** - Command-line interface reference
 - **[CONFIGURATION.md](CONFIGURATION.md)** - Environment variables and configuration files
 - **[FEATURE_MATRIX.md](FEATURE_MATRIX.md)** - Feature overview table
-- **[ARCHITECTURE.md](ARCHITECTURE.md)** - System architecture and design
-- **[EXAMPLES/](examples/)** - Working code examples
+- **[architecture.md](architecture.md)** - System architecture and design
+- **[examples/](examples/)** - Working code examples:
+  - [Account management](examples/account_management.md)
+  - [Transactions](examples/transactions.md)
+  - [Loan application](examples/loan_application.md)
+  - [Savings goals](examples/savings_goals.md)
+  - [AI fraud detection](examples/ai_fraud_detection.md)
+  - [AI recommendations](examples/ai_recommendations.md)
 - **[CONTRIBUTING.md](CONTRIBUTING.md)** - How to contribute to the project
 - **[TROUBLESHOOTING.md](TROUBLESHOOTING.md)** - Common issues and solutions
 

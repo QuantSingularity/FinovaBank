@@ -15,9 +15,9 @@ Comprehensive overview of FinovaBank features, organized by module and capabilit
 
 | Feature               |                             Short description | Module / File                                         | CLI flag / API                   | Example (path)                                                   | Notes                           |
 | --------------------- | --------------------------------------------: | ----------------------------------------------------- | -------------------------------- | ---------------------------------------------------------------- | ------------------------------- |
-| User Registration     |      Create new user accounts with validation | `auth-service` / `AuthController.java`                | `POST /api/auth/register`        | [examples/user_registration.md](examples/user_registration.md)   | Includes email verification     |
-| User Authentication   |               Login with JWT token generation | `auth-service` / `AuthServiceImpl.java`               | `POST /api/auth/login`           | [examples/authentication.md](examples/authentication.md)         | Supports username/email login   |
-| Token Refresh         |                 Refresh expired access tokens | `auth-service` / `AuthController.java`                | `POST /api/auth/refresh`         | [examples/authentication.md](examples/authentication.md)         | Uses refresh tokens             |
+| User Registration     |      Create new user accounts with validation | `auth-service` / `AuthController.java`                | `POST /api/auth/register`        | [API.md#register-user](API.md#register-user)                     | Includes email verification     |
+| User Authentication   |               Login with JWT token generation | `auth-service` / `AuthServiceImpl.java`               | `POST /api/auth/login`           | [API.md#login](API.md#login)                                     | Supports username/email login   |
+| Token Refresh         |                 Refresh expired access tokens | `auth-service` / `AuthController.java`                | `POST /api/auth/refresh`         | [API.md#refresh-token](API.md#refresh-token)                     | Uses refresh tokens             |
 | Account Creation      | Create checking, savings, investment accounts | `account-management` / `AccountServiceImpl.java`      | `POST /api/accounts`             | [examples/account_management.md](examples/account_management.md) | Supports multiple account types |
 | Account Balance Query |                        Check account balances | `account-management` / `AccountController.java`       | `GET /api/accounts/{id}/balance` | [examples/account_management.md](examples/account_management.md) | Real-time balance               |
 | Account Listing       |                        List all user accounts | `account-management` / `AccountService.java`          | `GET /api/accounts`              | [examples/account_management.md](examples/account_management.md) | Paginated results               |
@@ -26,7 +26,7 @@ Comprehensive overview of FinovaBank features, organized by module and capabilit
 | Loan Application      |          Apply for personal, auto, home loans | `loan-management` / `LoanServiceImpl.java`            | `POST /api/loans/apply`          | [examples/loan_application.md](examples/loan_application.md)     | Auto credit check               |
 | Loan Payment          |                            Make loan payments | `loan-management` / `LoanController.java`             | `POST /api/loans/{id}/payments`  | [examples/loan_application.md](examples/loan_application.md)     | Auto-debit support              |
 | Savings Goals         |                Create and track savings goals | `savings-goals` / `SavingsGoalService.java`           | `POST /api/savings-goals`        | [examples/savings_goals.md](examples/savings_goals.md)           | Progress tracking               |
-| Notifications         |                  Real-time transaction alerts | `notification-service` / `NotificationService.java`   | `GET /api/notifications`         | [examples/notifications.md](examples/notifications.md)           | Email, SMS, push                |
+| Notifications         |                  Real-time transaction alerts | `notification-service` / `NotificationService.java`   | `GET /api/notifications`         | [API.md#list-notifications](API.md#list-notifications)           | Email, SMS, push                |
 | Bill Payments         |                        Schedule and pay bills | `transaction-service` / `BillPaymentController.java`  | `POST /api/bills/pay`            | docs/api-doc.md                                                  | Recurring payments              |
 | Card Management       |                 Manage virtual/physical cards | `account-management` / `CardController.java`          | API under development            | docs/api-doc.md                                                  | Planned feature                 |
 
@@ -116,4 +116,4 @@ Comprehensive overview of FinovaBank features, organized by module and capabilit
 - [API.md](API.md) - Complete API reference for all features
 - [USAGE.md](USAGE.md) - How to use each feature
 - [EXAMPLES/](examples/) - Working code examples
-- [ARCHITECTURE.md](ARCHITECTURE.md) - System design and architecture
+- [architecture.md](architecture.md) - System design and architecture

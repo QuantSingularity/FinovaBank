@@ -69,9 +69,8 @@ notification_email = "infrastructure@example.com"
 emergency_contact  = "emergency@example.com"
 
 # Disaster Recovery Configuration
-enable_multi_region_backup = true
-backup_retention_years     = 7
-dr_region                  = "us-east-1"
+backup_retention_years = 7
+dr_region             = "us-east-1"
 
 # Performance Configuration
 enable_performance_insights              = true
@@ -85,12 +84,3 @@ idle_timeout                     = 60
 # Auto Scaling Policies
 scale_up_threshold   = 70
 scale_down_threshold = 30
-
-# Feature Flags
-enable_container_insights = false
-enable_x_ray_tracing      = true
-enable_config_rules       = true
-enable_guardduty          = true
-enable_security_hub       = true
-enable_cloudtrail         = true
-enable_vpc_flow_logs      = true

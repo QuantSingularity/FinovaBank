@@ -788,7 +788,7 @@ log "FinovaBank bastion host configuration completed successfully"
 aws logs put-log-events \
     --log-group-name "$CLOUDWATCH_LOG_GROUP" \
     --log-stream-name "$INSTANCE_ID/setup" \
-    --log-events timestamp=$(date +%s000),message="FinovaBank bastion host configuration completed successfully" \
+    --log-events "timestamp=$(date +%s000),message=FinovaBank bastion host configuration completed successfully" \
     --region "$REGION"
 
 exit 0

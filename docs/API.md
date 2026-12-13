@@ -771,7 +771,6 @@ For backward compatibility, `/api/...` defaults to latest stable version.
 
 ## Additional Resources
 
-- [Postman Collection](examples/FinovaBank-API.postman_collection.json)
 - [OpenAPI/Swagger Spec](http://localhost:8002/v3/api-docs)
 - [Swagger UI](http://localhost:8002/swagger-ui.html)
 - [Usage Examples](USAGE.md)

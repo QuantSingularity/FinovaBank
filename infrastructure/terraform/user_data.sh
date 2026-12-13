@@ -644,7 +644,7 @@ log "FinovaBank application server configuration completed successfully"
 aws logs put-log-events \
     --log-group-name "$CLOUDWATCH_LOG_GROUP" \
     --log-stream-name "$${INSTANCE_ID}/user-data" \
-    --log-events timestamp=$(date +%s000),message="FinovaBank application server configuration completed successfully" \
+    --log-events "timestamp=$(date +%s000),message=FinovaBank application server configuration completed successfully" \
     --region "$REGION"
 
 exit 0

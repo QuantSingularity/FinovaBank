@@ -1,1 +1,1 @@
-{ { include "finovabank.allDeployments" . } }
+{{ include "finovabank.allDeployments" . }}

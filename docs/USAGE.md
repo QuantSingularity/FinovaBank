@@ -235,7 +235,7 @@ npm run android
 
 #### Biometric Authentication
 
-```bash
+```text
 # Enable in app
 Settings → Security → Biometric Login → Enable
 Options:
