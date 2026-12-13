@@ -1,0 +1,6 @@
+# Python tooling pinned for the "Infrastructure Validation" job in
+# .github/workflows/cicd.yml. Update the versions here, in one place.
+ansible-core==2.19.14
+ansible-lint==26.10.1
+yamllint==1.38.0
+PyYAML==6.0.3
