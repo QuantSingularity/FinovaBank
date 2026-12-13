@@ -3,7 +3,7 @@
 # for financial services, adhering to industry standards and best practices.
 
 terraform {
-  required_version = ">= 1.0"
+  required_version = ">= 1.9.0"
   required_providers {
     aws = {
       source  = "hashicorp/aws"

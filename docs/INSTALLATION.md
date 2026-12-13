@@ -41,7 +41,7 @@ This document provides comprehensive installation instructions for FinovaBank ac
 | Software             | Version | Purpose                  |
 | -------------------- | ------- | ------------------------ |
 | Kubernetes (kubectl) | 1.25+   | Production orchestration |
-| Terraform            | 1.3+    | Infrastructure as code   |
+| Terraform            | 1.9+    | Infrastructure as code   |
 | Ansible              | 2.12+   | Configuration management |
 
 ## Installation Options
