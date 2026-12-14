@@ -2,11 +2,16 @@
 # Ansible collection dependencies for the FinovaBank deployment playbook.
 # Install with: ansible-galaxy collection install -r requirements.yml
 #
-# These were previously undeclared, so a fresh control node running
-# playbook.yml would fail to resolve the ufw, pam_limits, docker_image, and
-# docker_compose_v2 modules.
+# A bare ansible-core install ships none of these. Without them playbook.yml
+# fails to resolve the ufw and pam_limits (community.general), sysctl
+# (ansible.posix), and docker_image and docker_compose_v2 (community.docker)
+# modules, and ansible.cfg cannot load the aws_ec2 inventory plugin (amazon.aws).
 collections:
   - name: community.general
     version: ">=8.0.0"
   - name: community.docker
     version: ">=3.6.0"
+  - name: ansible.posix
+    version: ">=1.5.0"
+  - name: amazon.aws
+    version: ">=7.0.0"
